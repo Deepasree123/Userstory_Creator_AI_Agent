@@ -1,0 +1,38 @@
+Requirement Title: Initiate SEPA Credit Transfer
+Description:
+The system must allow a retail customer to initiate a SEPA Credit Transfer (SCT) in EUR to a beneficiary located within the SEPA zone. The user should be able to enter the beneficiary’s Name, IBAN, Amount (EUR), and optional Payment Reference. The system must validate the IBAN format, verify the customer’s available balance, and apply SEPA-specific rules such as daily transfer limits and cut‑off times.
+Core Functional Requirements:
+
+The customer selects “SEPA Transfer” from the payments menu.
+The customer enters:
+
+Beneficiary Name
+Beneficiary IBAN
+Amount (EUR only)
+Optional Payment Reference (max 140 characters)
+
+
+The system validates the IBAN format and checks if the IBAN belongs to a SEPA country.
+The system checks available balance and daily transfer limits.
+Before submission, the system displays:
+
+Transfer details
+Applicable fees
+Execution date (same day or next business day depending on 17:00 cut‑off).
+
+
+The customer confirms the payment via Strong Customer Authentication (SCA).
+The system submits the payment, generates an End‑to-End ID, and shows the transfer status as Submitted.
+
+Key Business Rules:
+
+Only EUR currency is allowed for SEPA transfers.
+IBAN must be validated using checksum (mod 97).
+Payments initiated after 17:00 must be processed the next business day.
+Reference field cannot exceed 140 characters.
+
+Non-Functional Requirements:
+
+API response time should be < 2 seconds for validations.
+Compliant with PSD2 SCA guidelines.
+Proper logging of all actions for audit purposes.

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI User Story Generator</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/4712/4712027.png">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f8fafc 100%);
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+        }
+        .container {
+            max-width: 1100px;
+            min-width: 700px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 22px;
+            box-shadow: 0 8px 32px rgba(44,62,80,0.13);
+            padding: 36px 48px;
+            width: 1100px;
+            min-height: 80vh;
+        }
+        h1 {
+            color: #3b3b5c;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            letter-spacing: 1px;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            font-weight: 700;
+            font-size: 2.1em;
+        }
+        h2 {
+            color: #4f8cff;
+            margin-top: 0;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            font-weight: 600;
+        }
+        label {
+            font-weight: 600;
+            color: #4f8cff;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        }
+        .main-flex {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border: 1.5px solid #b6c7e6;
+            padding: 12px;
+            font-size: 1.08em;
+            background: #f4f8ff;
+            color: #2d3a4a;
+            transition: border 0.2s, box-shadow 0.2s;
+            resize: none;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            box-shadow: 0 1px 4px rgba(79,140,255,0.04);
+        }
+        textarea:focus {
+            border: 1.5px solid #4f8cff;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(79,140,255,0.10);
+        }
+        input[type="file"] {
+            display: none;
+        }
+        button {
+            background: linear-gradient(90deg, #4f8cff 0%, #6ee7b7 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 10px;
+            font-size: 1.08em;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(79,140,255,0.08);
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            font-weight: 600;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #6ee7b7 0%, #4f8cff 100%);
+            box-shadow: 0 4px 16px rgba(110,231,183,0.12);
+        }
+        .error {
+            color: #e53935;
+            margin-top: 10px;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        }
+        .story-block {
+            background: #eaf3ff;
+            border-radius: 14px;
+            padding: 20px 18px 18px 18px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 12px rgba(79,140,255,0.10);
+            border-left: 5px solid #4f8cff;
+        }
+        .logo {
+            height: 48px;
+            vertical-align: middle;
+        }
+        .file-input-label {
+            background: linear-gradient(90deg, #4f8cff 0%, #6ee7b7 100%);
+            color: #fff;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 10px;
+            font-size: 1.08em;
+            cursor: pointer;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            font-weight: 600;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(79,140,255,0.08);
+        }
+        .file-input-label:hover {
+            background: linear-gradient(90deg, #6ee7b7 0%, #4f8cff 100%);
+            box-shadow: 0 4px 16px rgba(110,231,183,0.12);
+        }
+        .file-list {
+            margin-top: 10px;
+            padding: 8px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+        .stats-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .stat-badge {
+            background: #e8f0ff;
+            border-left: 3px solid #4f8cff;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #2d3a4a;
+        }
+        .story-points {
+            font-size: 28px;
+            text-align: center;
+            color: #4f8cff;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .duplicate-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .export-select {
+            padding: 8px 12px;
+            border: 1.5px solid #b6c7e6;
+            border-radius: 6px;
+            font-size: 0.95em;
+            background: #f4f8ff;
+            color: #2d3a4a;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png" class="logo" alt="Logo"> AI User Story Generator</h1>
+        <div class="main-flex" style="flex-direction: row; align-items: flex-start;">
+            <div style="flex: 1 1 50%; min-width: 340px; max-width: 480px; margin-right: 40px;">
+                <form method="post" enctype="multipart/form-data" id="requirementForm">
+                    <label for="requirement_text">Paste Requirement:</label><br>
+                    <textarea name="requirement_text" id="requirement_text" placeholder="Paste your requirement here..."></textarea><br>
+                    <label for="requirement_file">Or Upload Documents:</label><br>
+                    <input type="file" name="requirement_file" id="requirement_file" accept=".docx,.txt" multiple onchange="handleFileSelect()"><br>
+                    <label for="requirement_file" class="file-input-label">Choose Files...</label>
+                    <div id="fileList" class="file-list"></div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                        <button type="submit" name="generation_mode" value="stories">Generate User Stories</button>
+                        <button type="submit" name="generation_mode" value="epics">Generate Epics + User Stories</button>
+                    </div>
+                    <div id="duplicateWarning"></div>
+                </form>
+                {% if error %}
+                    <div class="error">{{ error }}</div>
+                {% endif %}
+            </div>
+            <div style="flex: 2 1 60%; min-width: 340px;">
+                {% if duplicate_check and duplicate_check.has_duplicates %}
+                    <div class="duplicate-warning">
+                        ⚠️ <strong>Duplicate Requirements Detected!</strong><br>
+                        Found {{ duplicate_check.potential_duplicates }} potential duplicate(s) in {{ duplicate_check.total_requirements }} requirements.
+                        Consider reviewing and consolidating similar requirements.
+                    </div>
+                {% endif %}
+                
+                {% if user_stories %}
+                    <div class="stats-container">
+                        <div class="stat-badge">📊 Total Stories: {{ user_stories|length }}</div>
+                        {% if generation_mode == 'epics' and epic_count %}
+                            <div class="stat-badge">🧩 Total Epics: {{ epic_count }}</div>
+                        {% endif %}
+                    </div>
+                    {% if generation_mode == 'epics' %}
+                        <h2>Review Epics and User Stories</h2>
+                    {% else %}
+                        <h2>Review and Edit User Stories</h2>
+                    {% endif %}
+                    {% set ns = namespace(prev_epic='') %}
+                    {% for story_data in user_stories %}
+                        {% set idx = loop.index0 %}
+                        {% if story_data.text is defined %}
+                            {% set story = story_data.text %}
+                            {% set invest = story_data.invest_validation %}
+                            {% set points = story_data.story_points %}
+                            {% set epic_title = story_data.epic_title if story_data.epic_title is defined else '' %}
+                            {% set epic_description = story_data.epic_description if story_data.epic_description is defined else '' %}
+                        {% else %}
+                            {% set story = story_data %}
+                            {% set invest = none %}
+                            {% set points = none %}
+                            {% set epic_title = '' %}
+                            {% set epic_description = '' %}
+                        {% endif %}
+                        {% if epic_title and epic_title != ns.prev_epic %}
+                            {% set ns.prev_epic = epic_title %}
+                            <div style="margin: 24px 0 10px 0; padding: 14px 18px; background: linear-gradient(90deg,#e8f0ff 0%,#f0fdf6 100%); border-left: 5px solid #6ee7b7; border-radius: 10px; box-shadow: 0 2px 8px rgba(110,231,183,0.10);">
+                                <div style="font-size: 1.13em; font-weight: 700; color: #2d3a4a;">🧩 Epic: {{ epic_title }}</div>
+                                {% if epic_description %}
+                                    <div style="font-size: 0.95em; color: #4f5d75; margin-top: 5px;">{{ epic_description }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        <div class="story-block">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label for="reviewed_story_{{ idx }}">User Story {{ idx+1 }}</label>
+                                {% if points %}
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 0.85em; color: #4f8cff; font-weight: 600;">Estimated Effort</div>
+                                        <div class="story-points">{{ points.story_points }}</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <textarea id="reviewed_story_{{ idx }}" name="reviewed_story" readonly>{{ story }}</textarea>
+                            
+                            <div style="margin-top:8px;">
+                                <button type="button" onclick="enableEdit({{ idx }})" id="edit-btn-{{ idx }}">Edit</button>
+                                <button type="button" onclick="saveStory({{ idx }})" id="save-btn-{{ idx }}" disabled>Save</button>
+                            </div>
+                            <button type="button" onclick="generateTestCases({{ idx }})" id="generate-btn-{{ idx }}" style="margin-top:10px;">Generate Test Cases</button>
+                            <div id="test-cases-table-{{ idx }}" style="margin-top:14px;"></div>
+                        </div>
+                        <script>
+                        function enableEdit(idx) {
+                            const textarea = document.getElementById('reviewed_story_' + idx);
+                            textarea.removeAttribute('readonly');
+                            document.getElementById('edit-btn-' + idx).disabled = true;
+                            document.getElementById('save-btn-' + idx).disabled = false;
+                        }
+
+                        function saveStory(idx) {
+                            const textarea = document.getElementById('reviewed_story_' + idx);
+                            textarea.setAttribute('readonly', true);
+                            document.getElementById('edit-btn-' + idx).disabled = false;
+                            document.getElementById('save-btn-' + idx).disabled = true;
+                            fetch('/save_story', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                body: 'story_index=' + idx + '&story_text=' + encodeURIComponent(textarea.value)
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                let msgId = 'save-msg-' + idx;
+                                let msgElem = document.getElementById(msgId);
+                                if (!msgElem) {
+                                    msgElem = document.createElement('div');
+                                    msgElem.id = msgId;
+                                    msgElem.style.color = '#22b573';
+                                    msgElem.style.marginTop = '8px';
+                                    textarea.parentNode.appendChild(msgElem);
+                                }
+                                msgElem.textContent = data.success ? 'Saved changes!' : 'Failed to save.';
+                                msgElem.style.color = data.success ? '#22b573' : '#e53935';
+                                setTimeout(() => { msgElem.textContent = ''; }, 2000);
+                            })
+                            .catch(err => {
+                                alert('Error saving: ' + err);
+                            });
+                        }
+
+                        function generateTestCases(idx) {
+                            const textarea = document.getElementById('reviewed_story_' + idx);
+                            const storyText = textarea.value;
+                            const outputDiv = document.getElementById('test-cases-table-' + idx);
+                            const btn = document.getElementById('generate-btn-' + idx);
+                            btn.disabled = true;
+                            outputDiv.innerHTML = '<span style="color:#4f8cff;">Generating test cases...</span>';
+                            fetch('/generate_test_cases', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                body: 'story_text=' + encodeURIComponent(storyText)
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                btn.disabled = false;
+                                if (data.test_cases) {
+                                    const testCases = data.test_cases;
+                                    if (!Array.isArray(testCases)) {
+                                        outputDiv.innerHTML = '<span style="color:red;">Invalid test cases format.</span>';
+                                        return;
+                                    }
+                                    // --- Per-test-case pagination logic ---
+                                    const PAGE_SIZE = 15;
+                                    const groupedCases = [];
+                                    const groupMap = new Map();
+                                    for (const row of testCases) {
+                                        const key = [row["User Story #"] || '', row["Test Case #"] || '', row["Test Case Name"] || '', row["Test Description"] || '', row["Severity"] || ''].join('||');
+                                        if (!groupMap.has(key)) {
+                                            const group = {userStoryNumber: row["User Story #"] || '', testCaseNumber: row["Test Case #"] || '', testCaseName: row["Test Case Name"] || '', testCaseDescription: row["Test Description"] || '', severity: row["Severity"] || '', steps: [], page: 1};
+                                            groupMap.set(key, group);
+                                            groupedCases.push(group);
+                                        }
+                                        groupMap.get(key).steps.push({stepNumber: row["Step #"] || '', testSteps: row["Test Steps"] || '', expectedResult: row["Expected Result"] || ''});
+                                    }
+
+                                    function renderTable() {
+                                        let html = '<table border="1" cellpadding="6" style="border-collapse:collapse;background:#fff;width:100%;">';
+                                        html += '<tr style="background:#eaf3ff;font-weight:bold;"><th>User Story #</th><th>Test Case #</th><th>Test Case Name</th><th>Test Description</th><th>Severity</th><th>Step #</th><th>Test Steps</th><th>Expected Result</th></tr>';
+                                        groupedCases.forEach((testCase, caseIdx) => {
+                                            const totalSteps = testCase.steps.length;
+                                            const totalPages = Math.ceil(totalSteps / PAGE_SIZE);
+                                            const page = testCase.page || 1;
+                                            for (let i = (page-1)*PAGE_SIZE; i < Math.min(page*PAGE_SIZE, totalSteps); i++) {
+                                                const step = testCase.steps[i] || {};
+                                                html += '<tr>';
+                                                if (i === (page-1)*PAGE_SIZE) {
+                                                    html += `<td rowspan="${Math.min(PAGE_SIZE, totalSteps-(page-1)*PAGE_SIZE)}">${testCase.userStoryNumber}</td><td rowspan="${Math.min(PAGE_SIZE, totalSteps-(page-1)*PAGE_SIZE)}">${testCase.testCaseNumber}</td><td rowspan="${Math.min(PAGE_SIZE, totalSteps-(page-1)*PAGE_SIZE)}">${testCase.testCaseName}</td><td rowspan="${Math.min(PAGE_SIZE, totalSteps-(page-1)*PAGE_SIZE)}">${testCase.testCaseDescription}</td><td rowspan="${Math.min(PAGE_SIZE, totalSteps-(page-1)*PAGE_SIZE)}">${testCase.severity}</td>`;
+                                                }
+                                                html += `<td>${step.stepNumber || ''}</td><td>${step.testSteps || ''}</td><td>${step.expectedResult || ''}</td></tr>`;
+                                            }
+                                            // Pagination controls for this test case
+                                            if (totalPages > 1) {
+                                                html += `<tr><td colspan="8" style="text-align:right;background:#f4f8ff;">`;
+                                                html += `<button onclick="window['changeTestCasePage_${idx}'](${caseIdx},${Math.max(1, page-1)})" ${page===1?'disabled':''}>&lt;&lt; Prev</button> `;
+                                                html += ` Page ${page} of ${totalPages} `;
+                                                html += `<button onclick="window['changeTestCasePage_${idx}'](${caseIdx},${Math.min(totalPages, page+1)})" ${page===totalPages?'disabled':''}>Next &gt;&gt;</button>`;
+                                                html += `</td></tr>`;
+                                            }
+                                        });
+                                        html += '</table>';
+                                        html += '<div class="export-options"><label>Export Test Cases: </label><select class="export-select" onchange="handleTestCaseExport(this, ' + idx + ')"><option value="">Select Format...</option><option value="csv">CSV</option><option value="excel">Excel</option></select></div>';
+                                        outputDiv.innerHTML = html;
+                                    }
+                                    window['changeTestCasePage_' + idx] = function(caseIdx, page) {
+                                        groupedCases[caseIdx].page = page;
+                                        renderTable();
+                                    };
+                                    renderTable();
+                                    window['testCasesData_' + idx] = testCases;
+                                } else if (data.suggestion) {
+                                    outputDiv.innerHTML = '<span style="color:red;"><strong>Error:</strong> ' + data.error + '<br>💡 <strong>Suggestion:</strong> ' + data.suggestion + '</span>';
+                                } else {
+                                    outputDiv.innerHTML = '<span style="color:red;">' + (data.error || 'Unknown error') + '</span>';
+                                }
+                            })
+                            .catch(err => {
+                                btn.disabled = false;
+                                outputDiv.innerHTML = '<span style="color:red;">Error: ' + err + '</span>';
+                            });
+                        }
+
+                        function handleTestCaseExport(select, idx) {
+                            const format = select.value;
+                            if (!format) return;
+                            if (format === 'excel') downloadExcel(idx);
+                            else if (format === 'csv') downloadCSV(idx);
+                            select.value = '';
+                        }
+
+                        function downloadExcel(idx) {
+                            const testCases = window['testCasesData_' + idx];
+                            if (!testCases) return;
+                            const columnOrder = ['User Story #', 'Test Case #', 'Test Case Name', 'Test Description', 'Severity', 'Step #', 'Test Steps', 'Expected Result'];
+                            const reorderedData = testCases.map(row => {const newRow = {}; columnOrder.forEach(col => {newRow[col] = row[col] || '';}); return newRow;});
+                            const ws = XLSX.utils.json_to_sheet(reorderedData, { header: columnOrder });
+                            const wb = XLSX.utils.book_new();
+                            XLSX.utils.book_append_sheet(wb, ws, 'TestCases');
+                            XLSX.writeFile(wb, `test_cases_${idx+1}.xlsx`);
+                        }
+
+                        function downloadCSV(idx) {
+                            const testCases = window['testCasesData_' + idx];
+                            if (!testCases) return;
+                            const columnOrder = ['User Story #', 'Test Case #', 'Test Case Name', 'Test Description', 'Severity', 'Step #', 'Test Steps', 'Expected Result'];
+                            let csv = columnOrder.join(',') + '\n';
+                            testCases.forEach(row => {const values = columnOrder.map(col => {const val = row[col] || ''; return '"' + val.toString().replace(/"/g, '""') + '"';}); csv += values.join(',') + '\n';});
+                            const blob = new Blob([csv], { type: 'text/csv' });
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `test_cases_${idx+1}.csv`;
+                            a.click();
+                        }
+                        </script>
+                    {% endfor %}
+                    <div style="margin-top: 24px;">
+                        <div class="export-options">
+                            <label><strong>Export User Stories: </strong></label>
+                            <select id="exportFormat" class="export-select" onchange="handleExport()">
+                                <option value="">Select Format...</option>
+                                <option value="csv">CSV</option>
+                                <option value="json">JSON</option>
+                                <option value="pdf">PDF</option>
+                                <option value="txt">TXT</option>
+                            </select>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    function handleFileSelect() {
+        const files = document.getElementById('requirement_file').files;
+        const fileList = document.getElementById('fileList');
+        let html = '';
+        for (let i = 0; i < files.length; i++) {
+            html += '<div>✓ ' + files[i].name + '</div>';
+        }
+        fileList.innerHTML = html;
+    }
+
+    function handleExport() {
+        const format = document.getElementById('exportFormat').value;
+        if (!format) return;
+        
+        if (format === 'txt') {
+            window.location.href = '/download/{{ filename }}';
+        } else {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/export_stories';
+            const fmtInput = document.createElement('input');
+            fmtInput.type = 'hidden';
+            fmtInput.name = 'format';
+            fmtInput.value = format;
+            form.appendChild(fmtInput);
+            const fnInput = document.createElement('input');
+            fnInput.type = 'hidden';
+            fnInput.name = 'filename';
+            fnInput.value = '{{ filename }}';
+            form.appendChild(fnInput);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
+        document.getElementById('exportFormat').value = '';
+    }
+    </script>
+</body>
+</html>
